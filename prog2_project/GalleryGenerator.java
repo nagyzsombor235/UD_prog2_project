@@ -21,7 +21,7 @@ public class GalleryGenerator {
     }
 
     public static void main(String[] args) {
-        // 1. Validate argument count (1 for generate, 2 for clean)
+        // args mennyiség
         if (args.length < 1) {
             System.err.println("Error: Too few arguments. Please provide the root directory path.");
             System.err.println("Usage: java GalleryGenerator <root_directory> [--clean]");
@@ -43,14 +43,14 @@ public class GalleryGenerator {
             }
         }
 
-        // 2. Validate that the path is an existing directory
+        // létező mappa szerkezet
         File rootDir = new File(args[0]);
         if (!rootDir.exists() || !rootDir.isDirectory()) {
             System.err.println("Error: The provided path is not a valid directory: " + args[0]);
             System.exit(1);
         }
 
-        // 3. Create an instance and call non-static methods
+        // gallerygenerátor pédányosítása és használata
         GalleryGenerator generator = new GalleryGenerator(rootDir);
         try {
             if (cleanMode) {
@@ -67,22 +67,21 @@ public class GalleryGenerator {
     }
 
     /**
-     * Starts recursive HTML gallery generation from the root directory.
+     * rekurzív generálás
      */
     public void generate() throws IOException {
         processDirectory(this.rootDir, 0);
     }
 
     /**
-     * Starts recursive removal of all .html files from the root directory.
+     * rekurzív törlés
      */
     public int clean() throws IOException {
         return cleanHtmlFiles(this.rootDir);
     }
 
     /**
-     * Recursively processes a directory, generating its index.html and
-     * an individual HTML page for each image inside it.
+     * rekurzív mappa bejárás: index.hmtl és képek html fájlok generálás
      */
     private void processDirectory(File dir, int depth) throws IOException {
         File[] entries = dir.listFiles();
@@ -117,7 +116,7 @@ public class GalleryGenerator {
     }
 
     /**
-     * Recursively deletes all .html files inside the given directory and its subdirectories.
+     * rekurzív html fájl törlés
      */
     private int cleanHtmlFiles(File dir) throws IOException {
         File[] entries = dir.listFiles();
@@ -138,7 +137,7 @@ public class GalleryGenerator {
     }
 
     /**
-     * Recursively checks if a directory contains at least one image file.
+     *  kép keresési algoritmus
      */
     private boolean hasImages(File dir) {
         File[] entries = dir.listFiles();
@@ -158,7 +157,7 @@ public class GalleryGenerator {
     }
 
     /**
-     * Checks whether a file has a supported image extension.
+     * kép fájl típus ellenőrzés
      */
     private boolean isImageFile(File file) {
         String name = file.getName().toLowerCase();
@@ -171,7 +170,7 @@ public class GalleryGenerator {
     }
 
     /**
-     * Generates index.html for a directory, listing subdirectories and images.
+     * index html generálása
      */
     private void generateIndexHtml(File dir, List<File> subDirs, List<File> images, int depth) throws IOException {
         String rootPath = getRootIndexPath(depth);
@@ -184,13 +183,13 @@ public class GalleryGenerator {
         html.append(getStyles());
         html.append("</head>\n<body>\n");
 
-        // Start Page section
+        // Start Page 
         html.append("  <header>\n");
         html.append("    <h1><a href=\"").append(rootPath).append("\">Start Page</a></h1>\n");
         html.append("  </header>\n");
         html.append("  <hr>\n");
 
-        // Directories section
+        // Directories 
         html.append("  <section>\n");
         html.append("    <h2>Directories:</h2>\n");
         html.append("    <ul>\n");
@@ -206,7 +205,7 @@ public class GalleryGenerator {
         html.append("  </section>\n");
         html.append("  <hr>\n");
 
-        // Images section
+        // Images 
         html.append("  <section>\n");
         html.append("    <h2>Images:</h2>\n");
         if (images.isEmpty()) {
@@ -229,7 +228,7 @@ public class GalleryGenerator {
     }
 
     /**
-     * Generates an individual HTML page for a single image with navigation controls.
+     * kép html oldala
      */
     private void generateImageHtml(File dir, List<File> images, int index, int depth) throws IOException {
         File currentImage = images.get(index);
@@ -245,18 +244,18 @@ public class GalleryGenerator {
         html.append(getStyles());
         html.append("</head>\n<body>\n");
 
-        // Start Page link
+        // Start Page 
         html.append("  <header>\n");
         html.append("    <h1><a href=\"").append(rootPath).append("\">Start Page</a></h1>\n");
         html.append("  </header>\n");
         html.append("  <hr>\n");
 
-        // Up arrow to parent directory's index.html
+        // Up arrow 
         html.append("  <div class=\"nav\">\n");
         html.append("    <a href=\"index.html\" title=\"Back to directory\">&#8593; Up</a>\n");
         html.append("  </div>\n");
 
-        // Prev / Filename / Next navigation
+        // navigation
         html.append("  <div class=\"nav\">\n");
 
         if (isFirst) {
@@ -277,7 +276,7 @@ public class GalleryGenerator {
 
         html.append("  </div>\n");
 
-        // Image display (clickable to go to next image, except for the last image)
+        // kép mutatása, és kattinthatóvá tevése
         html.append("  <div class=\"image-container\">\n");
         String imgTag = "<img src=\"" + escapeHtml(currentImage.getName()) + "\" alt=\""
                 + escapeHtml(currentImage.getName()) + "\">";
